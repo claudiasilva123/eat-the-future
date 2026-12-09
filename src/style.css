@@ -1,20 +1,251 @@
+
+/* =========================
+   SALMON AR PRINTER
+   MOBILE INTERFACE
+========================= */
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
 html,
 body {
-  margin: 0;
   width: 100%;
   height: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
   overflow: hidden;
-  background: transparent;
+  background: #071521;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
+/* CAMERA VIDEO */
+video {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  object-fit: cover !important;
+  z-index: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* AR SCENE */
 a-scene {
   position: fixed !important;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  z-index: 1 !important;
   background: transparent !important;
 }
 
+/* 3D CANVAS */
+a-scene canvas,
 .a-canvas {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100% !important;
+  height: 100dvh !important;
   background: transparent !important;
+}
+
+/* TOP INTERFACE */
+#hud {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: white;
+  background: linear-gradient(
+    to bottom,
+    rgba(5, 15, 25, 0.95),
+    rgba(5, 15, 25, 0.4),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.brand-label {
+  display: block;
+  color: #00cfff;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 5px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: 700;
+  color: white;
+}
+
+/* STATUS */
+#status-container {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 12px;
+}
+
+#status-indicator {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffb347;
+}
+
+#status-indicator.active {
+  background: #00e69a;
+  box-shadow: 0 0 10px #00e69a;
+}
+
+#status-indicator.error {
+  background: #ff5555;
+}
+
+/* INSTRUCTIONS */
+#instructions {
+  position: fixed;
+  left: 15px;
+  right: 15px;
+  bottom: calc(105px + env(safe-area-inset-bottom, 0px));
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#instruction-text {
+  padding: 11px 17px;
+  border-radius: 30px;
+  background: rgba(5, 15, 25, 0.85);
+  border: 1px solid rgba(0, 207, 255, 0.35);
+  color: white;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* BOTTOM CONTROLS */
+#controls {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 11;
+  padding: 15px 20px
+    calc(15px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(
+    to top,
+    rgba(5, 15, 25, 0.96),
+    rgba(5, 15, 25, 0.5),
+    transparent
+  );
+}
+
+/* PRINT BUTTON */
+#restart {
+  width: 100%;
+  max-width: 420px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  border-radius: 14px;
+  background: #00cfff;
+  color: #071521;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#restart:disabled {
+  background: #52616c;
+  color: #c4cbd0;
+  cursor: not-allowed;
+}
+
+#restart:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#button-icon {
+  font-size: 17px;
+}
+
+.footer-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* SMALL SCREENS */
+@media (max-width: 380px) {
+  #hud {
+    padding: 14px;
+  }
+
+  .brand h1 {
+    font-size: 20px;
+  }
+
+  #status-container {
+    font-size: 11px;
+  }
+
+  #restart {
+    min-height: 50px;
+  }
+}
+
+/* LANDSCAPE */
+@media (orientation: landscape) {
+  #hud {
+    padding: 10px 15px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+  }
+
+  #controls {
+    padding: 8px 15px;
+  }
+
+  #restart {
+    max-width: 300px;
+    min-height: 42px;
+  }
+
+  #instructions {
+    bottom: 75px;
+  }
 }
