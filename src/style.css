@@ -1,16 +1,50 @@
-* { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #050d16; font-family: system-ui, Arial, sans-serif; }
-a-scene { position: fixed; inset: 0; }
-#hud {
-  position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top));
-  left: 12px; right: 12px; display: flex; flex-direction: column; gap: 7px;
-  padding: 12px 14px; border: 1px solid rgba(0,210,255,.35);
-  border-radius: 12px; color: #eafaff; background: rgba(5,18,30,.78);
-  backdrop-filter: blur(8px); pointer-events: none;
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
 }
-#hud strong { color: #5de4ff; letter-spacing: .04em; }
-#status { font-size: 14px; }
+
+body {
+  position: relative;
+}
+
+a-scene {
+  position: fixed !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#hud {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  right: 15px;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 15px;
+  border-radius: 12px;
+
+  background: rgba(10, 20, 30, 0.85);
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
 #restart {
-  align-self: flex-start; border: 0; border-radius: 8px; padding: 8px 12px;
-  color: #00131d; background: #55dcff; font-weight: 700; pointer-events: auto;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #00cfff;
+  color: #071521;
+  font-weight: bold;
+  cursor: pointer;
 }
