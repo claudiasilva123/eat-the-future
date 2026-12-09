@@ -1,4 +1,4 @@
-/* RESET */
+
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -8,56 +8,78 @@ html,
 body {
   width: 100%;
   height: 100%;
-  min-height: 100%;
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background: #071521;
+  background: transparent;
   font-family: Arial, Helvetica, sans-serif;
-  touch-action: manipulation;
 }
 
-/* CÂMARA */
+/* VÍDEO DA CÂMARA */
 video {
+  display: block !important;
   position: fixed !important;
-  inset: 0;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  object-fit: cover;
-  z-index: 0 !important;
-}
 
-/* CENA AR */
-a-scene {
-  position: fixed !important;
-  inset: 0;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  z-index: 1 !important;
+  top: 0 !important;
+  left: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  object-fit: cover !important;
+
+  z-index: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
   background: transparent !important;
 }
 
+/* CENA A-FRAME */
+a-scene {
+  position: fixed !important;
+
+  top: 0 !important;
+  left: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
+  z-index: 1 !important;
+
+  background: transparent !important;
+}
+
+/* CANVAS 3D */
 a-scene canvas,
 .a-canvas {
   position: fixed !important;
-  inset: 0;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
+
+  top: 0 !important;
+  left: 0 !important;
+
+  width: 100% !important;
+  height: 100% !important;
+
   z-index: 1 !important;
+
+  background: transparent !important;
 }
 
-/* INTERFACE SUPERIOR */
-#hud {
+/* INTERFACE */
+#hud,
+#instructions,
+#controls {
   position: fixed;
+  z-index: 10;
+}
+
+/* TOPO */
+#hud {
   top: env(safe-area-inset-top, 0px);
   left: 0;
   right: 0;
-  z-index: 10;
 
-  padding: 18px 18px 14px;
+  padding: 18px;
 
   display: flex;
   flex-direction: column;
@@ -67,8 +89,8 @@ a-scene canvas,
 
   background: linear-gradient(
     to bottom,
-    rgba(5, 15, 25, 0.94),
-    rgba(5, 15, 25, 0.55),
+    rgba(5, 15, 25, 0.9),
+    rgba(5, 15, 25, 0.3),
     transparent
   );
 
@@ -87,8 +109,6 @@ a-scene canvas,
 .brand h1 {
   margin: 0;
   font-size: clamp(20px, 5vw, 27px);
-  font-weight: 700;
-  letter-spacing: -0.5px;
 }
 
 #status-container {
@@ -102,7 +122,7 @@ a-scene canvas,
   padding: 9px 13px;
   border-radius: 30px;
 
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.15);
 
   font-size: 12px;
@@ -127,12 +147,9 @@ a-scene canvas,
 
 /* INSTRUÇÕES */
 #instructions {
-  position: fixed;
   left: 15px;
   right: 15px;
   bottom: calc(105px + env(safe-area-inset-bottom, 0px));
-
-  z-index: 10;
 
   display: flex;
   justify-content: center;
@@ -144,7 +161,7 @@ a-scene canvas,
   padding: 11px 17px;
   border-radius: 30px;
 
-  background: rgba(5, 15, 25, 0.8);
+  background: rgba(5, 15, 25, 0.85);
   border: 1px solid rgba(0, 207, 255, 0.35);
 
   color: white;
@@ -152,16 +169,14 @@ a-scene canvas,
   text-align: center;
 }
 
-/* CONTROLOS INFERIORES */
+/* BOTÃO INFERIOR */
 #controls {
-  position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
 
-  z-index: 11;
-
-  padding: 15px 20px calc(15px + env(safe-area-inset-bottom, 0px));
+  padding: 15px 20px
+    calc(15px + env(safe-area-inset-bottom, 0px));
 
   display: flex;
   flex-direction: column;
@@ -170,13 +185,12 @@ a-scene canvas,
 
   background: linear-gradient(
     to top,
-    rgba(5, 15, 25, 0.96),
-    rgba(5, 15, 25, 0.7),
+    rgba(5, 15, 25, 0.95),
+    rgba(5, 15, 25, 0.5),
     transparent
   );
 }
 
-/* BOTÃO */
 #restart {
   width: 100%;
   max-width: 420px;
@@ -194,26 +208,15 @@ a-scene canvas,
   color: #071521;
 
   font-size: 15px;
-  font-weight: 700;
+  font-weight: bold;
 
   cursor: pointer;
   touch-action: manipulation;
-
-  transition: background 0.2s, transform 0.2s;
-}
-
-#restart:active:not(:disabled) {
-  transform: scale(0.97);
 }
 
 #restart:disabled {
   background: #52616c;
   color: #c4cbd0;
-  cursor: not-allowed;
-}
-
-#button-icon {
-  font-size: 17px;
 }
 
 .footer-label {
@@ -225,36 +228,26 @@ a-scene canvas,
 /* ECRÃS PEQUENOS */
 @media (max-width: 380px) {
   #hud {
-    padding: 14px 14px 10px;
+    padding: 14px;
   }
 
   .brand h1 {
     font-size: 20px;
   }
 
-  #status-container {
-    font-size: 11px;
-  }
-
   #restart {
     min-height: 50px;
-    font-size: 14px;
   }
 }
 
-/* ORIENTAÇÃO HORIZONTAL */
+/* MODO HORIZONTAL */
 @media (orientation: landscape) {
   #hud {
     padding: 10px 15px;
-    gap: 7px;
   }
 
   .brand h1 {
     font-size: 18px;
-  }
-
-  #status-container {
-    padding: 6px 10px;
   }
 
   #controls {
