@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Salmon AR Printer</title>
+  <link rel="stylesheet" href="./src/style.css">
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+</head>
+<body>
+  <div id="hud">
+    <strong>Salmon AR Printer</strong>
+    <span id="status">A iniciar a câmara…</span>
+    <button id="restart" type="button">Reiniciar impressão</button>
+  </div>
+
+  <a-scene
+    embedded
+    vr-mode-ui="enabled: false"
+    renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true"
+    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
+
+    <a-assets timeout="15000">
+      <!-- Coloca o teu ficheiro exportado do Blender em assets/models/salmao.glb -->
+      <a-asset-item id="salmonAsset" src="./assets/models/salmao.glb"></a-asset-item>
+    </a-assets>
+
+    <!-- Marcador Hiro de teste. Imprime/abre o marcador indicado no README. -->
+    <a-marker id="arMarker" preset="hiro" smooth="true" smooth-count="5"
+              smooth-tolerance="0.01" smooth-threshold="2">
+
+      <a-entity id="printer" position="0 0 0">
+        <!-- Base da máquina -->
+        <a-box position="0 0.08 0" width="1.45" height="0.16" depth="1.0"
+               material="color:#142b3b; metalness:0.75; roughness:0.28"></a-box>
+        <a-box position="0 0.17 0" width="1.28" height="0.035" depth="0.84"
+               material="color:#526b7d; metalness:0.8; roughness:0.25"></a-box>
+
+        <!-- Pórtico futurista -->
+        <a-box position="-0.61 0.78 0" width="0.10" height="1.25" depth="0.12"
+               material="color:#263d50; metalness:0.8; roughness:0.22"></a-box>
+        <a-box position="0.61 0.78 0" width="0.10" height="1.25" depth="0.12"
+               material="color:#263d50; metalness:0.8; roughness:0.22"></a-box>
+        <a-box position="0 1.39 0" width="1.32" height="0.12" depth="0.16"
+               material="color:#263d50; metalness:0.8; roughness:0.22"></a-box>
+
+        <!-- Barras LED -->
+        <a-box position="-0.67 0.78 0.07" width="0.025" height="1.12" depth="0.025"
+               material="color:#00cfff; emissive:#00aaff; emissiveIntensity:1.2"></a-box>
+        <a-box position="0.67 0.78 0.07" width="0.025" height="1.12" depth="0.025"
+               material="color:#00cfff; emissive:#00aaff; emissiveIntensity:1.2"></a-box>
+        <a-box position="0 1.46 0" width="1.12" height="0.025" depth="0.04"
+               material="color:#00d9ff; emissive:#00aaff; emissiveIntensity:1.5"></a-box>
+
+        <!-- Cabeçote móvel: o script move este grupo durante a impressão -->
+        <a-entity id="printHead" position="-0.42 1.20 0">
+          <a-box width="0.30" height="0.22" depth="0.30"
+                 material="color:#1c4058; metalness:0.7; roughness:0.2"></a-box>
+          <a-cylinder position="0 -0.15 0" radius="0.075" height="0.12"
+                      material="color:#a7eaff; metalness:0.55; emissive:#167da5"></a-cylinder>
+          <a-cone position="0 -0.26 0" radius-bottom="0.065" radius-top="0.018" height="0.12"
+                  material="color:#d8f8ff; metalness:0.5"></a-cone>
+          <a-light type="point" color="#00cfff" intensity="0.7" distance="1.8"
+                   position="0 -0.15 0"></a-light>
+        </a-entity>
+
+        <!-- Plataforma onde o filete aparece -->
+        <a-box position="0 0.25 0" width="1.05" height="0.035" depth="0.68"
+               material="color:#253d50; metalness:0.65; roughness:0.3"></a-box>
+
+        <!-- Modelo Blender: quando salmao.glb existir, é mostrado; até lá usa o protótipo -->
+        <a-entity id="salmonGlb" gltf-model="#salmonAsset"
+                  position="0 0.31 0" rotation="0 0 0"
+                  scale="0 0 0" visible="false"></a-entity>
+
+        <!-- Filete provisório para testar a animação sem ficheiro GLB -->
+        <a-entity id="salmonPlaceholder" position="0 0.34 0" scale="0 0 0">
+          <a-sphere position="0 0.04 0" scale="0.43 0.10 0.22"
+                    material="color:#ed8060; roughness:0.36"></a-sphere>
+          <a-sphere position="0.02 0.105 0" scale="0.34 0.018 0.19"
+                    material="color:#f5a17e; roughness:0.42"></a-sphere>
+          <a-sphere position="-0.10 0.12 0.01" scale="0.26 0.012 0.16"
+                    material="color:#f4d8c3; roughness:0.55"></a-sphere>
+        </a-entity>
+
+        <!-- Luz ambiente da cena -->
+        <a-light type="ambient" color="#b9d8e8" intensity="0.8"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="0.8" position="-1 2 1"></a-light>
+      </a-entity>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script src="./src/app.js"></script>
+</body>
+</html>
