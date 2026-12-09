@@ -1,9 +1,13 @@
-
 document.addEventListener("DOMContentLoaded", () => {
 
   // ELEMENTOS
   const statusText = document.querySelector("#status");
+  const statusIndicator = document.querySelector("#status-indicator");
+
+  const instructionText = document.querySelector("#instruction-text");
+
   const restartButton = document.querySelector("#restart");
+  const buttonText = document.querySelector("#button-text");
 
   const marker = document.querySelector("#arMarker");
   const salmon = document.querySelector("#salmonGlb");
@@ -14,22 +18,62 @@ document.addEventListener("DOMContentLoaded", () => {
   const PRINT_DURATION = 10;
   const SALMON_SCALE = 0.35;
 
+  // ESTADOS
+  let markerVisible = false;
+  let modelLoaded = false;
+  let modelError = false;
+
   let printing = false;
   let startTime = 0;
-  let modelLoaded = false;
-  let markerVisible = false;
 
-  // ESTADO INICIAL
-  statusText.textContent = "A iniciar a câmara...";
+  // ESTADO VISUAL
+  function updateStatus(message, state = "normal") {
+
+    statusText.textContent = message;
+
+    statusIndicator.classList.remove("active", "error");
+
+    if (state === "active") {
+      statusIndicator.classList.add("active");
+    }
+
+    if (state === "error") {
+      statusIndicator.classList.add("error");
+    }
+
+  }
+
+  // INICIALIZAÇÃO DA CÂMARA
+  window.addEventListener("camera-init", () => {
+
+    updateStatus("Câmara ativada", "active");
+
+  });
+
+  window.addEventListener("camera-error", (event) => {
+
+    console.error("Erro na câmara:", event.detail);
+
+    updateStatus("Não foi possível iniciar a câmara", "error");
+
+    instructionText.textContent =
+      "Verifica as permissões da câmara.";
+
+  });
 
   // RECONHECIMENTO DO MARCADOR
   marker.addEventListener("markerFound", () => {
 
     markerVisible = true;
 
-    statusText.textContent = modelLoaded
-      ? "Marcador reconhecido. Pronto para imprimir."
-      : "Marcador reconhecido. A carregar o salmão...";
+    restartButton.disabled = false;
+
+    buttonText.textContent = "Iniciar impressão";
+
+    updateStatus("Marcador HIRO reconhecido", "active");
+
+    instructionText.textContent =
+      "Marcador reconhecido. Podes iniciar a impressão.";
 
   });
 
@@ -37,37 +81,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
     markerVisible = false;
 
-    statusText.textContent = "Marcador perdido. A procurar...";
+    restartButton.disabled = true;
+
+    buttonText.textContent = "A procurar marcador";
+
+    if (printing) {
+      printing = false;
+    }
+
+    updateStatus("Marcador perdido");
+
+    instructionText.textContent =
+      "Aponta novamente para o marcador HIRO.";
 
   });
 
-  // CARREGAMENTO DO MODELO GLB
+  // MODELO GLB CARREGADO
   salmon.addEventListener("model-loaded", () => {
 
     modelLoaded = true;
-
-    salmon.setAttribute("visible", false);
+    modelError = false;
 
     placeholder.setAttribute("visible", false);
 
-    statusText.textContent = markerVisible
-      ? "Salmão carregado. Pronto para imprimir."
-      : "Modelo carregado. Procura o marcador Hiro.";
+    salmon.setAttribute("visible", false);
+
+    console.log("Salmao.glb carregado corretamente.");
+
+    if (markerVisible) {
+      updateStatus("Modelo carregado. Pronto!", "active");
+    }
 
   });
 
-  // ERRO NO CARREGAMENTO
+  // ERRO NO MODELO
   salmon.addEventListener("model-error", (event) => {
 
-    console.error("Erro ao carregar salmao.glb:", event.detail);
+    console.error("Erro ao carregar o GLB:", event.detail);
 
     modelLoaded = false;
+    modelError = true;
 
-    placeholder.setAttribute("visible", true);
+    placeholder.setAttribute("visible", false);
 
-    placeholder.setAttribute("scale", "0 0 0");
+    updateStatus("Erro no modelo 3D", "error");
 
-    statusText.textContent = "Erro no GLB. A usar modelo provisório.";
+    instructionText.textContent =
+      "Verifica o ficheiro salmao.glb.";
 
   });
 
@@ -76,7 +136,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!markerVisible) {
 
-      statusText.textContent = "Aponta primeiro para o marcador Hiro.";
+      updateStatus("Marcador HIRO não encontrado", "error");
 
       return;
 
@@ -86,22 +146,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
     startTime = performance.now();
 
-    // Repor cabeçote
+    // REINICIAR CABEÇOTE
     printHead.setAttribute(
       "position",
       "-0.42 1.20 0"
     );
 
-    // Esconder ambos os modelos antes de começar
+    // ESCONDER MODELOS
     salmon.setAttribute("visible", false);
-
     placeholder.setAttribute("visible", false);
 
+    // REINICIAR ESCALAS
     salmon.setAttribute("scale", "0 0 0");
-
     placeholder.setAttribute("scale", "0 0 0");
 
-    statusText.textContent = "A iniciar impressão...";
+    // MOSTRAR ESTADO
+    buttonText.textContent = "A imprimir...";
+
+    updateStatus("Impressão iniciada", "active");
+
+    instructionText.textContent =
+      "O salmão está a ser produzido.";
 
   }
 
@@ -112,7 +177,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     requestAnimationFrame(animate);
 
-    if (!printing) return;
+    if (!printing || !markerVisible) {
+      return;
+    }
 
     const elapsed =
       (performance.now() - startTime) / 1000;
@@ -122,7 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       1
     );
 
-    // Movimento do cabeçote
+    // MOVIMENTO DO CABEÇOTE
     const headX = -0.42 + (0.84 * progress);
 
     printHead.setAttribute(
@@ -130,10 +197,10 @@ document.addEventListener("DOMContentLoaded", () => {
       `${headX} 1.20 0`
     );
 
-    // Crescimento progressivo do modelo
-    const scale = SALMON_SCALE * progress;
+    // APARECIMENTO DO SALMÃO
+    if (modelLoaded && !modelError) {
 
-    if (modelLoaded) {
+      const scale = SALMON_SCALE * progress;
 
       salmon.setAttribute("visible", true);
 
@@ -142,8 +209,14 @@ document.addEventListener("DOMContentLoaded", () => {
         `${scale} ${scale} ${scale}`
       );
 
+    } else if (modelError) {
+
+      // Não mostrar um modelo falso quando o GLB falha.
+      placeholder.setAttribute("visible", false);
+
     } else {
 
+      // PROTÓTIPO ENQUANTO O GLB CARREGA
       placeholder.setAttribute("visible", true);
 
       placeholder.setAttribute(
@@ -153,27 +226,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    // Estado da impressão
+    // IMPRESSÃO CONCLUÍDA
     if (progress >= 1) {
 
       printing = false;
-
-      statusText.textContent = "Impressão concluída!";
 
       printHead.setAttribute(
         "position",
         "0.42 1.20 0"
       );
 
+      buttonText.textContent = "Imprimir novamente";
+
+      updateStatus("Impressão concluída!", "active");
+
+      instructionText.textContent =
+        "O teu salmão está pronto!";
+
     } else {
 
-      statusText.textContent =
-        `A imprimir salmão... ${Math.round(progress * 100)}%`;
+      buttonText.textContent =
+        `A imprimir ${Math.round(progress * 100)}%`;
+
+      updateStatus(
+        `Impressão em curso: ${Math.round(progress * 100)}%`,
+        "active"
+      );
 
     }
 
   }
 
+  // INICIAR ANIMAÇÃO
   animate();
+
+  // ESTADO INICIAL
+  restartButton.disabled = true;
+
+  updateStatus("A iniciar a câmara...");
 
 });
