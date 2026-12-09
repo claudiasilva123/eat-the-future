@@ -1,7 +1,7 @@
 
 document.addEventListener("DOMContentLoaded", () => {
 
-  // ELEMENTOS
+  // ELEMENTOS DA INTERFACE
   const statusText = document.querySelector("#status");
   const statusIndicator = document.querySelector("#status-indicator");
 
@@ -10,24 +10,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const restartButton = document.querySelector("#restart");
   const buttonText = document.querySelector("#button-text");
 
+  // ELEMENTOS AR
   const marker = document.querySelector("#arMarker");
-
   const salmon = document.querySelector("#salmonGlb");
   const placeholder = document.querySelector("#salmonPlaceholder");
 
   // CONFIGURAÇÕES
-  const PRINT_DURATION = 10;
+  const ANIMATION_DURATION = 10000;
   const SALMON_SCALE = 0.35;
 
   // ESTADOS
+  let cameraReady = false;
   let markerVisible = false;
   let modelLoaded = false;
   let modelError = false;
-  let animationStarted = false;
+  let animating = false;
 
-  let startTime = 0;
+  let animationStart = 0;
 
-  // ATUALIZAR ESTADO VISUAL
+  // ATUALIZAR INTERFACE
   function updateStatus(message, state = "normal") {
 
     statusText.textContent = message;
@@ -47,39 +48,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-  // INICIALIZAÇÃO DA CÂMARA
+  // EVENTO: CÂMARA INICIADA
   window.addEventListener("camera-init", () => {
 
-    console.log("Câmara iniciada.");
+    cameraReady = true;
+
+    console.log("Câmara iniciada com sucesso.");
 
     updateStatus("Câmara ativa", "active");
 
     instructionText.textContent =
-      "Procura o marcador HIRO.";
+      "Aponta a câmara para o marcador HIRO.";
 
   });
 
-  // ERRO DA CÂMARA
+  // EVENTO: ERRO NA CÂMARA
   window.addEventListener("camera-error", (event) => {
+
+    cameraReady = false;
 
     console.error("Erro na câmara:", event.detail);
 
     updateStatus("Erro ao iniciar a câmara", "error");
 
     instructionText.textContent =
-      "Verifica as permissões da câmara.";
+      "Verifica as permissões da câmara no Chrome.";
 
   });
 
-  // MARCADOR ENCONTRADO
+  // MARCADOR RECONHECIDO
   marker.addEventListener("markerFound", () => {
 
     markerVisible = true;
 
     restartButton.disabled = false;
 
-    buttonText.textContent = animationStarted
-      ? "Repetir animação"
+    buttonText.textContent = animating
+      ? "A decorrer..."
       : "Iniciar experiência";
 
     updateStatus("Marcador HIRO reconhecido", "active");
@@ -93,16 +98,14 @@ document.addEventListener("DOMContentLoaded", () => {
   marker.addEventListener("markerLost", () => {
 
     markerVisible = false;
-
-    animationStarted = false;
+    animating = false;
 
     restartButton.disabled = true;
 
-    buttonText.textContent = "A aguardar marcador";
-
     salmon.setAttribute("visible", false);
-
     placeholder.setAttribute("visible", false);
+
+    buttonText.textContent = "A aguardar marcador";
 
     updateStatus("Marcador perdido");
 
@@ -111,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  // MODELO GLB CARREGADO
+  // MODELO 3D CARREGADO
   salmon.addEventListener("model-loaded", () => {
 
     modelLoaded = true;
@@ -121,101 +124,86 @@ document.addEventListener("DOMContentLoaded", () => {
 
     placeholder.setAttribute("visible", false);
 
-    console.log("Salmao.glb carregado corretamente.");
+    console.log("Modelo salmao.glb carregado.");
 
     updateStatus(
       "Modelo 3D carregado",
       "active"
     );
 
-    instructionText.textContent =
-      "O salmão está pronto para aparecer.";
-
   });
 
-  // ERRO DO MODELO
+  // ERRO NO MODELO 3D
   salmon.addEventListener("model-error", (event) => {
-
-    console.error(
-      "Erro ao carregar salmao.glb:",
-      event.detail
-    );
 
     modelLoaded = false;
     modelError = true;
 
-    placeholder.setAttribute("visible", false);
+    console.error("Erro no GLB:", event.detail);
 
-    updateStatus("Erro no modelo 3D", "error");
+    updateStatus("Erro ao carregar salmao.glb", "error");
 
     instructionText.textContent =
-      "Verifica o ficheiro salmao.glb.";
+      "Não foi possível carregar o modelo 3D.";
 
   });
 
   // INICIAR ANIMAÇÃO
   function startAnimation() {
 
-    if (!markerVisible) {
+    if (!cameraReady) {
 
-      updateStatus(
-        "Marcador HIRO não encontrado",
-        "error"
-      );
+      updateStatus("Câmara ainda não está pronta", "error");
 
       return;
 
     }
 
-    animationStarted = true;
+    if (!markerVisible) {
 
-    startTime = performance.now();
+      updateStatus("Marcador HIRO não encontrado", "error");
 
-    // REINICIAR MODELOS
-    salmon.setAttribute("scale", "0 0 0");
+      return;
 
-    placeholder.setAttribute("scale", "0 0 0");
+    }
+
+    animating = true;
+
+    animationStart = performance.now();
 
     salmon.setAttribute("visible", false);
-
     placeholder.setAttribute("visible", false);
 
-    buttonText.textContent = "A preparar...";
+    salmon.setAttribute("scale", "0 0 0");
+    placeholder.setAttribute("scale", "0 0 0");
 
-    updateStatus(
-      "A preparar o salmão...",
-      "active"
-    );
+    updateStatus("A iniciar experiência...", "active");
 
     instructionText.textContent =
-      "A experiência está a começar.";
+      "O salmão está a aparecer.";
 
   }
 
   // BOTÃO
-  restartButton.addEventListener(
-    "click",
-    startAnimation
-  );
+  restartButton.addEventListener("click", startAnimation);
 
   // ANIMAÇÃO
   function animate() {
 
     requestAnimationFrame(animate);
 
-    if (!animationStarted || !markerVisible) {
+    if (!animating || !markerVisible) {
       return;
     }
 
-    const elapsed =
-      (performance.now() - startTime) / 1000;
+    const elapsed = performance.now() - animationStart;
 
     const progress = Math.min(
-      elapsed / PRINT_DURATION,
+      elapsed / ANIMATION_DURATION,
       1
     );
 
-    // ESCALA PROGRESSIVA
+    // ANIMAR MODELO REAL
     if (modelLoaded && !modelError) {
 
       const scale = SALMON_SCALE * progress;
@@ -227,9 +215,11 @@ document.addEventListener("DOMContentLoaded", () => {
         `${scale} ${scale} ${scale}`
       );
 
-    } else if (!modelError) {
+    }
 
-      // MODELO PROVISÓRIO
+    // MODELO PROVISÓRIO
+    else if (!modelError) {
+
       placeholder.setAttribute("visible", true);
 
       placeholder.setAttribute(
@@ -239,24 +229,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    // PROGRESSO
+    // ATUALIZAR PROGRESSO
+    const percentage = Math.round(progress * 100);
+
     if (progress >= 1) {
 
-      animationStarted = false;
+      animating = false;
 
       buttonText.textContent = "Repetir experiência";
 
-      updateStatus(
-        "Experiência concluída!",
-        "active"
-      );
+      updateStatus("Experiência concluída!", "active");
 
       instructionText.textContent =
         "YOUR FOOD IS READY.";
 
     } else {
-
-      const percentage = Math.round(progress * 100);
 
       buttonText.textContent =
         `A aparecer ${percentage}%`;
@@ -270,16 +257,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-  // VERIFICAR CARREGAMENTO DA CENA
+  // INICIALIZAÇÃO DA CENA
   const scene = document.querySelector("a-scene");
 
   scene.addEventListener("loaded", () => {
 
-    console.log("Cena AR carregada.");
+    console.log("Cena A-Frame carregada.");
 
   });
 
-  // INICIALIZAÇÃO
+  // ESTADO INICIAL
   restartButton.disabled = true;
 
   updateStatus("A iniciar a câmara...");
