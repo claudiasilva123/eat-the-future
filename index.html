@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -12,16 +13,17 @@
 
   <link rel="stylesheet" href="./src/style.css">
 
-  <!-- A-Frame -->
+  <!-- A-FRAME -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
-  <!-- AR.js -->
+  <!-- AR.JS -->
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+
 </head>
 
 <body>
 
-  <!-- INTERFACE -->
+  <!-- INTERFACE SUPERIOR -->
   <header id="hud">
 
     <div class="brand">
@@ -36,7 +38,7 @@
 
   </header>
 
-  <!-- INFORMAÇÃO INFERIOR -->
+  <!-- INSTRUÇÕES -->
   <div id="instructions">
     <span id="instruction-text">
       Aponta a câmara para o marcador HIRO
@@ -48,8 +50,8 @@
     embedded
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
-    renderer="alpha: true; colorManagement: true; antialias: true"
-    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; sourceWidth: 1280; sourceHeight: 720; displayWidth: 1280; displayHeight: 720;">
+    renderer="alpha: true; colorManagement: true; antialias: true; logarithmicDepthBuffer: true"
+    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
 
     <!-- ASSETS -->
     <a-assets timeout="30000">
@@ -185,7 +187,7 @@
           material="color: #253d50; metalness: 0.65">
         </a-box>
 
-        <!-- MODELO SALMÃO -->
+        <!-- SALMÃO GLB -->
         <a-entity
           id="salmonGlb"
           gltf-model="#salmonAsset"
@@ -222,7 +224,7 @@
 
         </a-entity>
 
-        <!-- LUZES -->
+        <!-- ILUMINAÇÃO -->
         <a-light
           type="ambient"
           color="#b9d8e8"
@@ -240,12 +242,12 @@
 
     </a-marker>
 
-    <!-- CÂMARA -->
+    <!-- CÂMARA AR -->
     <a-entity camera="active: true"></a-entity>
 
   </a-scene>
 
-  <!-- CONTROLOS -->
+  <!-- INTERFACE INFERIOR -->
   <footer id="controls">
 
     <button id="restart" type="button" disabled>
@@ -259,6 +261,7 @@
 
   </footer>
 
+  <!-- JAVASCRIPT -->
   <script src="./src/app.js"></script>
 
 </body>
