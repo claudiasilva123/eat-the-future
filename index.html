@@ -1,12 +1,14 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta charset="UTF-8">
 
-  <title>Salmon AR Printer</title>
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <meta name="theme-color" content="#071521">
+
+  <title>Salmon AR Printer | EAT THE FUTURE</title>
 
   <link rel="stylesheet" href="./src/style.css">
 
@@ -19,26 +21,38 @@
 
 <body>
 
-  <!-- Interface -->
-  <div id="hud">
-    <strong>Salmon AR Printer</strong>
+  <!-- INTERFACE -->
+  <header id="hud">
 
-    <span id="status">A iniciar a câmara...</span>
+    <div class="brand">
+      <span class="brand-label">EAT THE FUTURE</span>
+      <h1>Salmon AR Printer</h1>
+    </div>
 
-    <button id="restart" type="button">
-      Reiniciar impressão
-    </button>
+    <div id="status-container">
+      <span id="status-indicator"></span>
+      <span id="status">A iniciar a câmara...</span>
+    </div>
+
+  </header>
+
+  <!-- INFORMAÇÃO INFERIOR -->
+  <div id="instructions">
+    <span id="instruction-text">
+      Aponta a câmara para o marcador HIRO
+    </span>
   </div>
 
-  <!-- Cena AR -->
+  <!-- CENA AR -->
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="colorManagement: true; antialias: true"
-    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
+    device-orientation-permission-ui="enabled: false"
+    renderer="alpha: true; colorManagement: true; antialias: true"
+    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best; sourceWidth: 1280; sourceHeight: 720; displayWidth: 1280; displayHeight: 720;">
 
-    <!-- Modelo 3D -->
-    <a-assets timeout="15000">
+    <!-- ASSETS -->
+    <a-assets timeout="30000">
 
       <a-asset-item
         id="salmonAsset"
@@ -47,7 +61,7 @@
 
     </a-assets>
 
-    <!-- Marcador Hiro -->
+    <!-- MARCADOR HIRO -->
     <a-marker
       id="arMarker"
       preset="hiro"
@@ -63,7 +77,7 @@
           position="0 0.08 0"
           width="1.45"
           height="0.16"
-          depth="1.0"
+          depth="1"
           material="color: #142b3b; metalness: 0.75; roughness: 0.28">
         </a-box>
 
@@ -75,13 +89,13 @@
           material="color: #526b7d; metalness: 0.8; roughness: 0.25">
         </a-box>
 
-        <!-- PÓRTICO -->
+        <!-- ESTRUTURA -->
         <a-box
           position="-0.61 0.78 0"
           width="0.10"
           height="1.25"
           depth="0.12"
-          material="color: #263d50; metalness: 0.8; roughness: 0.22">
+          material="color: #263d50; metalness: 0.8">
         </a-box>
 
         <a-box
@@ -89,7 +103,7 @@
           width="0.10"
           height="1.25"
           depth="0.12"
-          material="color: #263d50; metalness: 0.8; roughness: 0.22">
+          material="color: #263d50; metalness: 0.8">
         </a-box>
 
         <a-box
@@ -97,10 +111,10 @@
           width="1.32"
           height="0.12"
           depth="0.16"
-          material="color: #263d50; metalness: 0.8; roughness: 0.22">
+          material="color: #263d50; metalness: 0.8">
         </a-box>
 
-        <!-- ILUMINAÇÃO LED -->
+        <!-- LED -->
         <a-box
           position="-0.67 0.78 0.07"
           width="0.025"
@@ -125,7 +139,7 @@
           material="color: #00d9ff; emissive: #00aaff; emissiveIntensity: 1.5">
         </a-box>
 
-        <!-- CABEÇOTE DE IMPRESSÃO -->
+        <!-- CABEÇOTE -->
         <a-entity
           id="printHead"
           position="-0.42 1.20 0">
@@ -134,14 +148,14 @@
             width="0.30"
             height="0.22"
             depth="0.30"
-            material="color: #1c4058; metalness: 0.7; roughness: 0.2">
+            material="color: #1c4058; metalness: 0.7">
           </a-box>
 
           <a-cylinder
             position="0 -0.15 0"
             radius="0.075"
             height="0.12"
-            material="color: #a7eaff; metalness: 0.55; emissive: #167da5">
+            material="color: #a7eaff; emissive: #167da5">
           </a-cylinder>
 
           <a-cone
@@ -149,7 +163,7 @@
             radius-bottom="0.065"
             radius-top="0.018"
             height="0.12"
-            material="color: #d8f8ff; metalness: 0.5">
+            material="color: #d8f8ff">
           </a-cone>
 
           <a-light
@@ -168,10 +182,10 @@
           width="1.05"
           height="0.035"
           depth="0.68"
-          material="color: #253d50; metalness: 0.65; roughness: 0.3">
+          material="color: #253d50; metalness: 0.65">
         </a-box>
 
-        <!-- SALMÃO REAL -->
+        <!-- MODELO SALMÃO -->
         <a-entity
           id="salmonGlb"
           gltf-model="#salmonAsset"
@@ -191,24 +205,24 @@
           <a-sphere
             position="0 0.04 0"
             scale="0.43 0.10 0.22"
-            material="color: #ed8060; roughness: 0.36">
+            material="color: #ed8060">
           </a-sphere>
 
           <a-sphere
             position="0.02 0.105 0"
             scale="0.34 0.018 0.19"
-            material="color: #f5a17e; roughness: 0.42">
+            material="color: #f5a17e">
           </a-sphere>
 
           <a-sphere
             position="-0.10 0.12 0.01"
             scale="0.26 0.012 0.16"
-            material="color: #f4d8c3; roughness: 0.55">
+            material="color: #f4d8c3">
           </a-sphere>
 
         </a-entity>
 
-        <!-- ILUMINAÇÃO -->
+        <!-- LUZES -->
         <a-light
           type="ambient"
           color="#b9d8e8"
@@ -226,20 +240,26 @@
 
     </a-marker>
 
-  <!-- JavaScript -->
-  <script src="./src/app.js"></script>
-      <!-- CÂMARA AR -->
-    <a-entity
-      camera="active: true"
-      look-controls="enabled: false">
-    </a-entity>
+    <!-- CÂMARA -->
+    <a-entity camera="active: true"></a-entity>
 
   </a-scene>
 
-  <script src="./src/app.js"></script>
+  <!-- CONTROLOS -->
+  <footer id="controls">
 
-</body>
-</html>
+    <button id="restart" type="button" disabled>
+      <span id="button-icon">▶</span>
+      <span id="button-text">A aguardar marcador</span>
+    </button>
+
+    <span class="footer-label">
+      AUGMENTED REALITY EXPERIENCE
+    </span>
+
+  </footer>
+
+  <script src="./src/app.js"></script>
 
 </body>
 </html>
