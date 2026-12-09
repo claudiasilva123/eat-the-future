@@ -2,8 +2,6 @@
 document.addEventListener("DOMContentLoaded", () => {
 
   // ELEMENTOS
-  const scene = document.querySelector("a-scene");
-
   const statusText = document.querySelector("#status");
   const statusIndicator = document.querySelector("#status-indicator");
 
@@ -17,8 +15,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const salmon = document.querySelector("#salmonGlb");
   const placeholder = document.querySelector("#salmonPlaceholder");
 
-  const printHead = document.querySelector("#printHead");
-
   // CONFIGURAÇÕES
   const PRINT_DURATION = 10;
   const SALMON_SCALE = 0.35;
@@ -27,11 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let markerVisible = false;
   let modelLoaded = false;
   let modelError = false;
-  let printing = false;
+  let animationStarted = false;
 
   let startTime = 0;
 
-  // ESTADO VISUAL
+  // ATUALIZAR ESTADO VISUAL
   function updateStatus(message, state = "normal") {
 
     statusText.textContent = message;
@@ -56,10 +52,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     console.log("Câmara iniciada.");
 
-    updateStatus("Câmara ativada", "active");
+    updateStatus("Câmara ativa", "active");
 
     instructionText.textContent =
-      "Aponta para o marcador HIRO.";
+      "Procura o marcador HIRO.";
 
   });
 
@@ -71,81 +67,42 @@ document.addEventListener("DOMContentLoaded", () => {
     updateStatus("Erro ao iniciar a câmara", "error");
 
     instructionText.textContent =
-      "Verifica as permissões da câmara no Chrome.";
+      "Verifica as permissões da câmara.";
 
   });
 
-  // VERIFICAR O FLUXO DE VÍDEO
-  function monitorCamera() {
-
-    const video = document.querySelector("video");
-
-    if (!video) {
-      return;
-    }
-
-    const stream = video.srcObject;
-
-    if (!stream) {
-      return;
-    }
-
-    const tracks = stream.getVideoTracks();
-
-    if (tracks.length === 0) {
-      updateStatus("Câmara sem fluxo de vídeo", "error");
-      return;
-    }
-
-    const track = tracks[0];
-
-    if (track.readyState === "ended") {
-
-      updateStatus("A ligação à câmara foi interrompida", "error");
-
-      console.error("O fluxo da câmara terminou.");
-
-      return;
-
-    }
-
-    if (track.readyState === "live" && !markerVisible) {
-
-      updateStatus("Câmara ativa. Procura o Hiro.", "active");
-
-    }
-
-  }
-
-  // MONITORIZAÇÃO SEM ALTERAR O VÍDEO
-  const cameraMonitor = setInterval(monitorCamera, 2000);
-
-  // RECONHECIMENTO DO MARCADOR
+  // MARCADOR ENCONTRADO
   marker.addEventListener("markerFound", () => {
 
     markerVisible = true;
 
     restartButton.disabled = false;
 
-    buttonText.textContent = "Iniciar impressão";
+    buttonText.textContent = animationStarted
+      ? "Repetir animação"
+      : "Iniciar experiência";
 
     updateStatus("Marcador HIRO reconhecido", "active");
 
     instructionText.textContent =
-      "Marcador reconhecido. Inicia a impressão.";
+      "Marcador reconhecido. Inicia a experiência.";
 
   });
 
-  // PERDA DO MARCADOR
+  // MARCADOR PERDIDO
   marker.addEventListener("markerLost", () => {
 
     markerVisible = false;
 
-    printing = false;
+    animationStarted = false;
 
     restartButton.disabled = true;
 
     buttonText.textContent = "A aguardar marcador";
+
+    salmon.setAttribute("visible", false);
+
+    placeholder.setAttribute("visible", false);
 
     updateStatus("Marcador perdido");
 
@@ -154,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   });
 
-  // MODELO CARREGADO
+  // MODELO GLB CARREGADO
   salmon.addEventListener("model-loaded", () => {
 
     modelLoaded = true;
@@ -164,78 +121,81 @@ document.addEventListener("DOMContentLoaded", () => {
 
     placeholder.setAttribute("visible", false);
 
-    console.log("Modelo salmao.glb carregado.");
+    console.log("Salmao.glb carregado corretamente.");
 
     updateStatus(
-      markerVisible
-        ? "Modelo carregado. Pronto para imprimir."
-        : "Modelo 3D carregado.",
+      "Modelo 3D carregado",
       "active"
     );
 
+    instructionText.textContent =
+      "O salmão está pronto para aparecer.";
+
   });
 
-  // ERRO NO MODELO
+  // ERRO DO MODELO
   salmon.addEventListener("model-error", (event) => {
 
-    console.error("Erro ao carregar salmao.glb:", event.detail);
+    console.error(
+      "Erro ao carregar salmao.glb:",
+      event.detail
+    );
 
     modelLoaded = false;
     modelError = true;
 
     placeholder.setAttribute("visible", false);
 
-    updateStatus("Erro no carregamento do salmão", "error");
+    updateStatus("Erro no modelo 3D", "error");
 
     instructionText.textContent =
       "Verifica o ficheiro salmao.glb.";
 
   });
 
-  // REINICIAR IMPRESSÃO
-  function restartPrinting() {
+  // INICIAR ANIMAÇÃO
+  function startAnimation() {
 
     if (!markerVisible) {
 
-      updateStatus("Marcador HIRO não encontrado", "error");
+      updateStatus(
+        "Marcador HIRO não encontrado",
+        "error"
+      );
 
       return;
 
     }
 
-    printing = true;
+    animationStarted = true;
 
     startTime = performance.now();
 
-    // REINICIAR CABEÇOTE
-    printHead.setAttribute(
-      "position",
-      "-0.42 1.20 0"
-    );
-
-    // ESCONDER MODELOS
-    salmon.setAttribute("visible", false);
-
-    placeholder.setAttribute("visible", false);
-
-    // REINICIAR ESCALAS
+    // REINICIAR MODELOS
     salmon.setAttribute("scale", "0 0 0");
 
     placeholder.setAttribute("scale", "0 0 0");
 
-    // ESTADO
-    buttonText.textContent = "A imprimir...";
+    salmon.setAttribute("visible", false);
 
-    updateStatus("Impressão iniciada", "active");
+    placeholder.setAttribute("visible", false);
+
+    buttonText.textContent = "A preparar...";
+
+    updateStatus(
+      "A preparar o salmão...",
+      "active"
+    );
 
     instructionText.textContent =
-      "O salmão está a ser produzido.";
+      "A experiência está a começar.";
 
   }
 
+  // BOTÃO
   restartButton.addEventListener(
     "click",
-    restartPrinting
+    startAnimation
   );
 
   // ANIMAÇÃO
@@ -243,7 +203,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     requestAnimationFrame(animate);
 
-    if (!printing || !markerVisible) {
+    if (!animationStarted || !markerVisible) {
       return;
     }
 
@@ -255,15 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
       1
     );
 
-    // MOVIMENTO DO CABEÇOTE
-    const headX = -0.42 + (0.84 * progress);
-
-    printHead.setAttribute(
-      "position",
-      `${headX} 1.20 0`
-    );
-
-    // APARECIMENTO DO MODELO
+    // ESCALA PROGRESSIVA
     if (modelLoaded && !modelError) {
 
       const scale = SALMON_SCALE * progress;
@@ -277,6 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     } else if (!modelError) {
 
+      // MODELO PROVISÓRIO
       placeholder.setAttribute("visible", true);
 
       placeholder.setAttribute(
@@ -286,19 +239,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     }
 
-    // IMPRESSÃO TERMINADA
+    // PROGRESSO
     if (progress >= 1) {
 
-      printing = false;
+      animationStarted = false;
 
-      printHead.setAttribute(
-        "position",
-        "0.42 1.20 0"
+      buttonText.textContent = "Repetir experiência";
+
+      updateStatus(
+        "Experiência concluída!",
+        "active"
       );
-
-      buttonText.textContent = "Imprimir novamente";
-
-      updateStatus("Impressão concluída!", "active");
 
       instructionText.textContent =
         "YOUR FOOD IS READY.";
@@ -308,10 +259,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const percentage = Math.round(progress * 100);
 
       buttonText.textContent =
-        `A imprimir ${percentage}%`;
+        `A aparecer ${percentage}%`;
 
       updateStatus(
-        `Impressão em curso: ${percentage}%`,
+        `A preparar salmão: ${percentage}%`,
         "active"
       );
 
@@ -319,19 +270,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   }
 
-  // INICIAR ANIMAÇÃO
-  animate();
+  // VERIFICAR CARREGAMENTO DA CENA
+  const scene = document.querySelector("a-scene");
+
+  scene.addEventListener("loaded", () => {
+
+    console.log("Cena AR carregada.");
+
+  });
 
   // INICIALIZAÇÃO
   restartButton.disabled = true;
 
   updateStatus("A iniciar a câmara...");
 
-  // DIAGNÓSTICO
-  scene.addEventListener("loaded", () => {
-
-    console.log("Cena A-Frame carregada.");
-
-  });
+  animate();
 
 });
