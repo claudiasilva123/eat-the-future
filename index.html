@@ -16,7 +16,7 @@
   <!-- A-FRAME -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
-  <!-- A-FRAME EXTRAS: ANIMATION MIXER -->
+  <!-- ANIMATION MIXER -->
   <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
 
   <!-- AR.JS -->
@@ -74,7 +74,7 @@
       smooth-tolerance="0.01"
       smooth-threshold="2">
 
-      <!-- SALMÃO ANIMADO -->
+      <!-- SALMÃO GLB -->
       <a-entity
         id="salmonGlb"
         gltf-model="#salmonAsset"
@@ -84,29 +84,29 @@
         visible="false">
       </a-entity>
 
-      <!-- MODELO PROVISÓRIO -->
+      <!-- MODELO PROVISÓRIO EM CASO DE ERRO -->
       <a-entity
         id="salmonPlaceholder"
         position="0 0.05 0"
-        scale="0 0 0"
+        scale="0.35 0.35 0.35"
         visible="false">
 
         <a-sphere
           position="0 0.04 0"
           scale="0.43 0.10 0.22"
-          material="color: #ed8060">
+          material="color: #ed8060; roughness: 0.36">
         </a-sphere>
 
         <a-sphere
           position="0.02 0.105 0"
           scale="0.34 0.018 0.19"
-          material="color: #f5a17e">
+          material="color: #f5a17e; roughness: 0.42">
         </a-sphere>
 
         <a-sphere
           position="-0.10 0.12 0.01"
           scale="0.26 0.012 0.16"
-          material="color: #f4d8c3">
+          material="color: #f4d8c3; roughness: 0.55">
         </a-sphere>
 
       </a-entity>
