@@ -1,61 +1,141 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#06121b">
+  <meta name="description" content="EAT THE FUTURE — experiência de realidade aumentada com um modelo 3D de salmão.">
 
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>EAT THE FUTURE | Salmon AR Experience</title>
 
-  <meta name="theme-color" content="#071521">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <title>Salmon AR | EAT THE FUTURE</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
-  <!-- CSS -->
   <link rel="stylesheet" href="./src/style.css">
 
-  <!-- A-FRAME -->
+  <!-- A-Frame -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
-  <!-- ANIMATION MIXER -->
+  <!-- Animation mixer -->
   <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
 
-  <!-- AR.JS -->
+  <!-- AR.js -->
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
-
 </head>
 
 <body>
 
-  <!-- INTERFACE SUPERIOR -->
-  <header id="hud">
+  <header class="topbar" id="hud">
 
-    <div class="brand">
-      <span class="brand-label">EAT THE FUTURE</span>
-      <h1>Salmon AR Experience</h1>
+    <div class="brand-lockup">
+
+      <span class="eyebrow">
+        <span class="eyebrow-dot"></span>
+        EAT THE FUTURE
+      </span>
+
+      <h1>Salmon <span>AR</span> Experience</h1>
+
+      <p class="subtitle">
+        O futuro da alimentação em realidade aumentada.
+      </p>
+
     </div>
 
-    <div id="status-container">
-      <span id="status-indicator"></span>
-      <span id="status">A iniciar a câmara...</span>
+    <div class="status-pill" aria-live="polite">
+
+      <span id="status-indicator" class="status-dot"></span>
+
+      <span id="status">
+        A preparar experiência...
+      </span>
+
     </div>
 
   </header>
 
-  <!-- INSTRUÇÕES -->
-  <div id="instructions">
-    <span id="instruction-text">
-      Aponta a câmara para o marcador HIRO
-    </span>
-  </div>
 
-  <!-- CENA AR -->
+  <main class="ar-ui">
+
+    <div class="scan-hint" id="instructions" aria-live="polite">
+
+      <span class="scan-icon" aria-hidden="true">
+        <i></i>
+      </span>
+
+      <span id="instruction-text">
+        Permite o acesso à câmara e aponta para o marcador HIRO.
+      </span>
+
+    </div>
+
+
+    <div class="corner-mark" aria-hidden="true">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+
+    <section class="bottom-panel" id="controls">
+
+      <div class="panel-copy">
+
+        <span class="panel-kicker">
+          INTERACTIVE FOOD TECHNOLOGY
+        </span>
+
+        <strong id="panel-title">
+          Descobre o salmão
+        </strong>
+
+        <span id="panel-description">
+          Alinha o marcador com a câmara para começar.
+        </span>
+
+      </div>
+
+
+      <button id="restart" type="button" disabled>
+
+        <span class="button-symbol" id="button-icon">
+          ▶
+        </span>
+
+        <span id="button-text">
+          À espera do marcador
+        </span>
+
+      </button>
+
+
+      <div class="footer-meta">
+
+        <span>AUGMENTED REALITY EXPERIENCE</span>
+
+        <span class="meta-line"></span>
+
+        <span>01 / 01</span>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- AR SCENE -->
+
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="alpha: true; antialias: true; colorManagement: true"
+    loading-screen="enabled: false"
+    renderer="alpha: true; antialias: true; colorManagement: true; physicallyCorrectLights: true"
     arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
 
-    <!-- MODELO 3D -->
     <a-assets timeout="30000">
 
       <a-asset-item
@@ -65,88 +145,54 @@
 
     </a-assets>
 
-    <!-- MARCADOR HIRO -->
+
+    <!-- HIRO MARKER -->
+
     <a-marker
       id="arMarker"
       preset="hiro"
       smooth="true"
-      smooth-count="5"
+      smooth-count="8"
       smooth-tolerance="0.01"
-      smooth-threshold="2">
+      smooth-threshold="3">
 
-      <!-- SALMÃO GLB -->
+      <!-- SALMON MODEL -->
+
       <a-entity
         id="salmonGlb"
         gltf-model="#salmonAsset"
-        position="0 0.05 0"
+        position="0 0.04 0"
         rotation="0 0 0"
-        scale="0.35 0.35 0.35"
+        scale="0.22 0.22 0.22"
         visible="false">
       </a-entity>
 
-      <!-- MODELO PROVISÓRIO EM CASO DE ERRO -->
-      <a-entity
-        id="salmonPlaceholder"
-        position="0 0.05 0"
-        scale="0.35 0.35 0.35"
-        visible="false">
 
-        <a-sphere
-          position="0 0.04 0"
-          scale="0.43 0.10 0.22"
-          material="color: #ed8060; roughness: 0.36">
-        </a-sphere>
+      <!-- LIGHTING -->
 
-        <a-sphere
-          position="0.02 0.105 0"
-          scale="0.34 0.018 0.19"
-          material="color: #f5a17e; roughness: 0.42">
-        </a-sphere>
-
-        <a-sphere
-          position="-0.10 0.12 0.01"
-          scale="0.26 0.012 0.16"
-          material="color: #f4d8c3; roughness: 0.55">
-        </a-sphere>
-
-      </a-entity>
-
-      <!-- ILUMINAÇÃO -->
       <a-light
         type="ambient"
         color="#ffffff"
-        intensity="1">
+        intensity="1.15">
       </a-light>
 
       <a-light
         type="directional"
         color="#ffffff"
-        intensity="0.7"
+        intensity="0.85"
         position="-1 2 1">
       </a-light>
 
     </a-marker>
 
-    <!-- CÂMARA -->
+
+    <!-- CAMERA -->
+
     <a-entity camera></a-entity>
 
   </a-scene>
 
-  <!-- INTERFACE INFERIOR -->
-  <footer id="controls">
 
-    <button id="restart" type="button" disabled>
-      <span id="button-icon">▶</span>
-      <span id="button-text">A aguardar marcador</span>
-    </button>
-
-    <span class="footer-label">
-      AUGMENTED REALITY EXPERIENCE
-    </span>
-
-  </footer>
-
-  <!-- JAVASCRIPT -->
   <script src="./src/app.js"></script>
 
 </body>
