@@ -1,199 +1,139 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#06121b">
-  <meta name="description" content="EAT THE FUTURE — experiência de realidade aumentada com um modelo 3D de salmão.">
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 
-  <title>EAT THE FUTURE | Salmon AR Experience</title>
+    <meta name="theme-color" content="#071521">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>EAT THE FUTURE | Salmon AR</title>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./src/style.css">
 
-  <link rel="stylesheet" href="./src/style.css">
+    <!-- A-Frame -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
 
-  <!-- A-Frame -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <!-- A-Frame Extras: animações GLB -->
+    <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
 
-  <!-- Animation mixer -->
-  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.0/dist/aframe-extras.min.js"></script>
-
-  <!-- AR.js -->
-  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
+    <!-- AR.js -->
+    <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
 </head>
 
 <body>
 
-  <header class="topbar" id="hud">
+    <!-- HEADER -->
+    <header class="hud">
 
-    <div class="brand-lockup">
+        <div class="brand">
+            <span class="eyebrow">EAT THE FUTURE</span>
+            <h1>Salmon AR Experience</h1>
+        </div>
 
-      <span class="eyebrow">
-        <span class="eyebrow-dot"></span>
-        EAT THE FUTURE
-      </span>
+        <div class="status-pill">
+            <span id="status-indicator" class="status-dot"></span>
+            <span id="status">A preparar a experiência...</span>
+        </div>
 
-      <h1>Salmon <span>AR</span> Experience</h1>
-
-      <p class="subtitle">
-        O futuro da alimentação em realidade aumentada.
-      </p>
-
-    </div>
-
-    <div class="status-pill" aria-live="polite">
-
-      <span id="status-indicator" class="status-dot"></span>
-
-      <span id="status">
-        A preparar experiência...
-      </span>
-
-    </div>
-
-  </header>
+    </header>
 
 
-  <main class="ar-ui">
-
-    <div class="scan-hint" id="instructions" aria-live="polite">
-
-      <span class="scan-icon" aria-hidden="true">
-        <i></i>
-      </span>
-
-      <span id="instruction-text">
-        Permite o acesso à câmara e aponta para o marcador HIRO.
-      </span>
-
+    <!-- INSTRUÇÕES -->
+    <div class="instruction-wrap">
+        <p id="instruction-text">
+            Permite o acesso à câmara e aponta para o marcador HIRO.
+        </p>
     </div>
 
 
-    <div class="corner-mark" aria-hidden="true">
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
+    <!-- CENA AR -->
+    <a-scene
+        id="ar-scene"
+        embedded
+        vr-mode-ui="enabled: false"
+        renderer="alpha: true; antialias: true; colorManagement: true"
+        arjs="
+            sourceType: webcam;
+            debugUIEnabled: false;
+            trackingMethod: best;
+        ">
+
+        <!-- ASSETS -->
+        <a-assets timeout="45000">
+
+            <a-asset-item
+                id="salmonAsset"
+                src="./assets/models/salmao.glb">
+            </a-asset-item>
+
+        </a-assets>
 
 
-    <section class="bottom-panel" id="controls">
+        <!-- MARCADOR HIRO -->
+        <a-marker
+            id="hiro-marker"
+            preset="hiro"
+            smooth="true"
+            smooth-count="5"
+            smooth-tolerance="0.01"
+            smooth-threshold="2">
 
-      <div class="panel-copy">
+            <!-- MODELO 3D -->
+            <a-entity
+                id="salmon-model"
+                gltf-model="#salmonAsset"
+                position="0 0.05 0"
+                rotation="0 0 0"
+                scale="0.35 0.35 0.35"
+                visible="false">
+            </a-entity>
 
-        <span class="panel-kicker">
-          INTERACTIVE FOOD TECHNOLOGY
-        </span>
+            <!-- ILUMINAÇÃO -->
+            <a-light
+                type="ambient"
+                color="#ffffff"
+                intensity="1.15">
+            </a-light>
 
-        <strong id="panel-title">
-          Descobre o salmão
-        </strong>
+            <a-light
+                type="directional"
+                color="#ffffff"
+                intensity="0.85"
+                position="-1 2 1">
+            </a-light>
 
-        <span id="panel-description">
-          Alinha o marcador com a câmara para começar.
-        </span>
-
-      </div>
-
-
-      <button id="restart" type="button" disabled>
-
-        <span class="button-symbol" id="button-icon">
-          ▶
-        </span>
-
-        <span id="button-text">
-          À espera do marcador
-        </span>
-
-      </button>
-
-
-      <div class="footer-meta">
-
-        <span>AUGMENTED REALITY EXPERIENCE</span>
-
-        <span class="meta-line"></span>
-
-        <span>01 / 01</span>
-
-      </div>
-
-    </section>
-
-  </main>
+        </a-marker>
 
 
-  <!-- AR SCENE -->
+        <!-- CÂMARA -->
+        <a-entity camera></a-entity>
 
-  <a-scene
-    embedded
-    vr-mode-ui="enabled: false"
-    loading-screen="enabled: false"
-    renderer="alpha: true; antialias: true; colorManagement: true; physicallyCorrectLights: true"
-    arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;">
-
-    <a-assets timeout="30000">
-
-      <a-asset-item
-        id="salmonAsset"
-        src="./assets/models/salmao.glb">
-      </a-asset-item>
-
-    </a-assets>
+    </a-scene>
 
 
-    <!-- HIRO MARKER -->
+    <!-- CONTROLOS -->
+    <footer class="controls">
 
-    <a-marker
-      id="arMarker"
-      preset="hiro"
-      smooth="true"
-      smooth-count="8"
-      smooth-tolerance="0.01"
-      smooth-threshold="3">
+        <button id="animation-button" type="button" disabled>
 
-      <!-- SALMON MODEL -->
+            <span id="button-icon">▶</span>
 
-      <a-entity
-        id="salmonGlb"
-        gltf-model="#salmonAsset"
-        position="0 0.04 0"
-        rotation="0 0 0"
-        scale="0.22 0.22 0.22"
-        visible="false">
-      </a-entity>
+            <span id="button-text">
+                À espera do marcador
+            </span>
+
+        </button>
+
+        <p class="footer-label">
+            AUGMENTED REALITY EXPERIENCE
+        </p>
+
+    </footer>
 
 
-      <!-- LIGHTING -->
-
-      <a-light
-        type="ambient"
-        color="#ffffff"
-        intensity="1.15">
-      </a-light>
-
-      <a-light
-        type="directional"
-        color="#ffffff"
-        intensity="0.85"
-        position="-1 2 1">
-      </a-light>
-
-    </a-marker>
-
-
-    <!-- CAMERA -->
-
-    <a-entity camera></a-entity>
-
-  </a-scene>
-
-
-  <script src="./src/app.js"></script>
+    <!-- JAVASCRIPT -->
+    <script src="./src/app.js"></script>
 
 </body>
 </html>
